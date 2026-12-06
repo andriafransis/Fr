@@ -58,7 +58,7 @@ export default function AdminHome() {
                 {c.rows.map((r) => (
                   <div key={r.stage_id} className="stage-bar static">
                     <span className="sb-name">{r.stage_name}</span>
-                    <span className="sb-track"><i style={{ width: `${c.total ? Math.max(3, (r.cases_count / c.total) * 100) : 0}%` }} /></span>
+                    <span className="sb-track"><i style={{ width: `${c.total && r.cases_count ? Math.max(3, (r.cases_count / c.total) * 100) : 0}%` }} /></span>
                     <b>{r.cases_count}</b>
                   </div>
                 ))}

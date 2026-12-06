@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import Icon from './Icon'
-import { Modal } from './ui'
+import { Modal, useOnline } from './ui'
+import InstallBanner from './InstallBanner'
 import { useApp } from '../lib/store'
 import { go } from '../lib/router'
 import { priestName } from '../lib/format'
 
 export default function Shell({ route, children }) {
-  const { me, settings, council, councils, setCouncilId } = useApp()
+  const { me, settings, council, councils, setCouncilId, signOut } = useApp()
   const [pick, setPick] = useState(false)
+  const online = useOnline()
   const p = route.path
   const hasCouncil = !!council
 
@@ -22,28 +24,77 @@ export default function Shell({ route, children }) {
 
   if (p.endsWith('/print')) return <main className="print-host">{children}</main>
 
+  const roleLabel = me.is_super_admin ? 'سوبر أدمن'
+    : council?.my_role === 'head' ? 'رئيس المجلس' : 'عضو المجلس'
+
+  const Brand = (
+    <div className="brand" onClick={() => go(hasCouncil ? '/' : '/admin')}>
+      <span className="brand-mark"><Icon name="cross" size={18} stroke={2} /></span>
+      <span className="brand-t">
+        <b>{settings?.app_name || 'منظومة المجلس'}</b>
+        <small>{settings?.app_subtitle || '(المجلس الملّي)'}</small>
+      </span>
+    </div>
+  )
+
+  const CouncilPill = hasCouncil && (
+    <button className={'council-pill' + (councils.length > 1 ? ' can' : '')}
+      onClick={() => councils.length > 1 && setPick(true)} title="المجلس الحالي">
+      <Icon name="layers" size={15} />
+      <span>{council.name}</span>
+      {councils.length > 1 && <Icon name="down" size={14} />}
+    </button>
+  )
+
   return (
     <div className="shell">
-      <header className="topbar">
-        <div className="brand" onClick={() => go(hasCouncil ? '/' : '/admin')}>
-          <span className="brand-mark"><Icon name="cross" size={18} stroke={2} /></span>
-          <span className="brand-t">
-            <b>{settings?.app_name || 'منظومة المجلس'}</b>
-            <small>{settings?.app_subtitle || '(المجلس الملّي)'}</small>
-          </span>
-        </div>
+      {/* القائمة الجانبية — للكمبيوتر */}
+      <aside className="sidenav">
+        {Brand}
         {hasCouncil && (
-          <button className={'council-pill' + (councils.length > 1 ? ' can' : '')}
-            onClick={() => councils.length > 1 && setPick(true)} title="المجلس الحالي">
-            <Icon name="layers" size={15} />
-            <span>{council.name}</span>
-            {councils.length > 1 && <Icon name="down" size={14} />}
+          <button className="side-new" onClick={() => go('/cases/new')}>
+            <Icon name="plus" size={20} stroke={2.2} /> حالة جديدة
           </button>
         )}
-      </header>
+        <nav className="side-links">
+          {nav.filter((n) => !n.fab).map((n) => (
+            <button key={n.to} className={'side-i' + (n.on ? ' on' : '')} onClick={() => go(n.to)}>
+              <Icon name={n.icon} size={20} /> <span>{n.label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="side-foot">
+          <div className="side-user">
+            <span className="avatar sm">{me.full_name.charAt(0)}</span>
+            <span className="grow">
+              <b>{priestName(me)}</b>
+              <small>{roleLabel}</small>
+            </span>
+            <button className="icon-btn" title="تسجيل خروج" onClick={() => signOut(true)}><Icon name="logout" size={18} /></button>
+          </div>
+          {settings?.credit && <div className="credit">{settings.credit}</div>}
+        </div>
+      </aside>
 
-      <main className="main">{children}</main>
+      <div className="shell-body">
+        <header className="topbar">
+          <div className="topbar-brand">{Brand}</div>
+          {CouncilPill}
+        </header>
 
+        {!online && (
+          <div className="offline-bar">
+            <Icon name="alert" size={16} /> مفيش اتصال بالإنترنت — أي حفظ هيفشل لحد ما النت يرجع
+          </div>
+        )}
+
+        <main className="main">
+          <InstallBanner />
+          {children}
+        </main>
+      </div>
+
+      {/* الشريط السفلي — للموبايل */}
       <nav className="bottomnav">
         {nav.map((n) => (
           <button key={n.to} className={'nav-i' + (n.on ? ' on' : '') + (n.fab ? ' fab' : '')} onClick={() => go(n.to)}>

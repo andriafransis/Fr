@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import SessionForm from '../components/SessionForm'
-import { Spinner, ErrorBox, Tabs, StageChip, Modal, Field, Confirm, Row, Empty, useAsync } from '../components/ui'
+import { Spinner, Skeleton, ErrorBox, Tabs, StageChip, Modal, Field, Confirm, Row, Empty, useAsync } from '../components/ui'
 import { api } from '../lib/api'
 import { useApp } from '../lib/store'
 import { go, back } from '../lib/router'
@@ -28,7 +28,14 @@ export default function CaseView({ id, tab: tabQ }) {
     if (main.data?.c && !logged.current) { logged.current = true; api.logAccess(id, 'view') }
   }, [main.data, id])
 
-  if (main.loading && !main.data) return <Spinner />
+  if (main.loading && !main.data) {
+    return (
+      <div className="page">
+        <Skeleton h={170} r={22} /><Skeleton h={64} r={16} /><Skeleton h={48} r={14} />
+        <Skeleton h={90} r={16} /><Skeleton h={200} r={16} />
+      </div>
+    )
+  }
   if (main.error) return <div className="page"><ErrorBox error={main.error} onRetry={main.reload} /></div>
   const c = main.data?.c
   if (!c) {

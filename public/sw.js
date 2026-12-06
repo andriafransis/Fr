@@ -1,6 +1,6 @@
 // Service Worker — بيخزّن شكل البرنامج بس (HTML/CSS/JS) عشان يفتح بسرعة.
 // مش بيخزّن أي بيانات حالات خالص (كل طلبات Supabase بتروح للنت مباشرة).
-const CACHE = 'majlis-shell-v1'
+const CACHE = 'majlis-shell-v2'
 
 self.addEventListener('install', (e) => { self.skipWaiting() })
 self.addEventListener('activate', (e) => {

@@ -11,7 +11,8 @@ function translate(msg = '') {
   if (/Invalid login credentials/i.test(msg)) return 'اسم المستخدم أو كلمة السر غلط'
   if (/banned/i.test(msg)) return 'الحساب ده موقوف، كلّم المسؤول'
   if (/row-level security/i.test(msg)) return 'مش مسموح لك تعمل العملية دي'
-  if (/Failed to fetch|NetworkError/i.test(msg)) return 'مفيش اتصال بالإنترنت'
+  if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'مفيش اتصال بالإنترنت — اتأكد من النت وحاول تاني'
+  if (/JWT expired|refresh token/i.test(msg)) return 'الجلسة انتهت، اعمل خروج وادخل تاني'
   return msg
 }
 

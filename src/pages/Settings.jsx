@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Icon from '../components/Icon'
 import { PageHead, Field, Modal } from '../components/ui'
+import { InstallButton } from '../components/InstallBanner'
 import { api } from '../lib/api'
 import { useApp } from '../lib/store'
 import { getLock, setPin, verifyPin, biometricSupported, enableBiometric, disableBiometric } from '../lib/lock'
@@ -39,6 +40,8 @@ export default function Settings() {
           {me.is_super_admin && <span className="chip chip-gold mt">سوبر أدمن</span>}
         </div>
       </section>
+
+      <InstallButton block />
 
       {councils.length > 0 && (
         <section className="card">

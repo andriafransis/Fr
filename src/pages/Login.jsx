@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from '../lib/api'
 import Icon from '../components/Icon'
+import { InstallButton } from '../components/InstallBanner'
 
 export default function Login({ settings, onDone }) {
   const [u, setU] = useState('')
@@ -55,6 +56,7 @@ export default function Login({ settings, onDone }) {
         {err && <div className="alert alert-err">{err}</div>}
         <button className="btn btn-primary block lg" disabled={busy}>{busy ? 'جاري الدخول…' : 'دخول'}</button>
         <div className="auth-note"><Icon name="lock" size={14} /> البيانات سرّية ومشفّرة، وكل أب بيشوف ملفاته بس.</div>
+        <InstallButton block ghost />
         {settings?.credit && <div className="credit">{settings.credit}</div>}
       </form>
     </div>

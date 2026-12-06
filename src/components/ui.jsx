@@ -6,6 +6,36 @@ export function Spinner({ label = 'جاري التحميل…' }) {
   return <div className="spinner-wrap"><div className="spinner" /><span>{label}</span></div>
 }
 
+export function Skeleton({ h = 16, w = '100%', r = 8, style }) {
+  return <span className="skel" style={{ height: h, width: w, borderRadius: r, ...style }} />
+}
+
+export function SkelCards({ n = 4 }) {
+  return (
+    <div className="cards-grid">
+      {Array.from({ length: n }).map((_, i) => (
+        <div key={i} className="case-card skel-card">
+          <div className="cc-top"><Skeleton w={34} h={14} /><Skeleton w={80} h={20} r={99} /></div>
+          <Skeleton h={18} w="80%" />
+          <Skeleton h={13} w="45%" />
+          <div className="cc-top"><Skeleton w={70} h={20} /><Skeleton w={60} h={20} /></div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function SkelPage() {
+  return (
+    <div className="page">
+      <Skeleton h={150} r={22} />
+      <div className="stats">{[0, 1, 2, 3].map((i) => <Skeleton key={i} h={96} r={16} />)}</div>
+      <Skeleton h={44} r={14} />
+      <SkelCards n={2} />
+    </div>
+  )
+}
+
 export function Empty({ icon = 'folder', title, text, action }) {
   return (
     <div className="empty">
@@ -141,14 +171,34 @@ export function Row({ label, value, dir }) {
   )
 }
 
+// تحميل بيانات بأمان: بيتجاهل الردود القديمة، وما بيحدّثش شاشة اتقفلت
 export function useAsync(fn, deps) {
   const [state, set] = useState({ loading: true, data: null, error: null })
+  const seq = useRef(0)
+  const alive = useRef(true)
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const run = async () => {
+    const my = ++seq.current
     set((s) => ({ ...s, loading: true, error: null }))
-    try { set({ loading: false, data: await fn(), error: null }) }
-    catch (e) { set({ loading: false, data: null, error: e }) }
+    try {
+      const data = await fn()
+      if (alive.current && my === seq.current) set({ loading: false, data, error: null })
+    } catch (e) {
+      if (alive.current && my === seq.current) set((s) => ({ loading: false, data: s.data, error: e }))
+    }
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { run() }, deps)
   return { ...state, reload: run }
+}
+
+// حالة الاتصال بالنت
+export function useOnline() {
+  const [on, setOn] = useState(typeof navigator === 'undefined' ? true : navigator.onLine)
+  useEffect(() => {
+    const a = () => setOn(true), b = () => setOn(false)
+    window.addEventListener('online', a); window.addEventListener('offline', b)
+    return () => { window.removeEventListener('online', a); window.removeEventListener('offline', b) }
+  }, [])
+  return on
 }

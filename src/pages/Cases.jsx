@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import Icon from '../components/Icon'
 import CaseCard from '../components/CaseCard'
-import { Spinner, ErrorBox, Empty, PageHead, useAsync } from '../components/ui'
+import { SkelCards, ErrorBox, Empty, PageHead, useAsync } from '../components/ui'
 import { api } from '../lib/api'
 import { useApp } from '../lib/store'
 import { go } from '../lib/router'
@@ -98,7 +98,7 @@ export default function Cases({ query = {} }) {
       </div>
 
       <ErrorBox error={error} onRetry={reload} />
-      {loading && !data ? <Spinner /> : list.length === 0 ? (
+      {loading && !data ? <SkelCards n={6} /> : list.length === 0 ? (
         data?.length ? <Empty icon="search" title="مفيش نتايج" text="جرّب تغيّر البحث أو الفلاتر." />
           : <Empty icon="folder" title="لسه مفيش حالات" text="الحالات اللي تضيفها أو تتشارك فيها هتظهر هنا."
               action={<button className="btn btn-primary" onClick={() => go('/cases/new')}><Icon name="plus" /> إضافة حالة</button>} />

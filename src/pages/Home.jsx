@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import Icon from '../components/Icon'
 import CaseCard from '../components/CaseCard'
-import { Spinner, ErrorBox, Empty, useAsync } from '../components/ui'
+import { SkelPage, ErrorBox, Empty, useAsync } from '../components/ui'
 import { api } from '../lib/api'
 import { useApp } from '../lib/store'
 import { go } from '../lib/router'
@@ -51,7 +51,7 @@ export default function Home() {
       </section>
 
       <ErrorBox error={error} onRetry={reload} />
-      {loading && !data ? <Spinner /> : stats && (
+      {loading && !data ? <SkelPage /> : stats && (
         <>
           <div className="stats">
             <button className="stat" onClick={() => go('/cases')}>
@@ -78,7 +78,7 @@ export default function Home() {
               {stats.byStage.map((s) => (
                 <button key={s.id} className="stage-bar" style={{ '--c': s.color }} onClick={() => go('/cases?stage=' + s.id)}>
                   <span className="sb-name">{s.name}</span>
-                  <span className="sb-track"><i style={{ width: `${data.cases.length ? Math.max(4, (s.n / data.cases.length) * 100) : 0}%` }} /></span>
+                  <span className="sb-track"><i style={{ width: `${s.n && data.cases.length ? Math.max(4, (s.n / data.cases.length) * 100) : 0}%` }} /></span>
                   <b>{s.n}</b>
                 </button>
               ))}
