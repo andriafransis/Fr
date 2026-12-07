@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../lib/api'
 import Icon from '../components/Icon'
 import { InstallButton } from '../components/InstallBanner'
+import { Modal } from '../components/ui'
 
 export default function Login({ settings, onDone }) {
   const [u, setU] = useState('')
@@ -9,6 +10,7 @@ export default function Login({ settings, onDone }) {
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [forgot, setForgot] = useState(false)
 
   const submit = async (e) => {
     e.preventDefault()
@@ -53,12 +55,55 @@ export default function Login({ settings, onDone }) {
             </button>
           </div>
         </label>
+        <button type="button" className="link small forgot" onClick={() => setForgot(true)}>نسيت كلمة السر؟</button>
         {err && <div className="alert alert-err">{err}</div>}
         <button className="btn btn-primary block lg" disabled={busy}>{busy ? 'جاري الدخول…' : 'دخول'}</button>
         <div className="auth-note"><Icon name="lock" size={14} /> البيانات سرّية ومشفّرة، وكل أب بيشوف ملفاته بس.</div>
         <InstallButton block ghost />
+        {forgot && <ForgotModal initial={u} phone={settings?.support_phone} onClose={() => setForgot(false)} />}
         {settings?.credit && <div className="credit">{settings.credit}</div>}
       </form>
     </div>
+  )
+}
+
+function ForgotModal({ initial, phone, onClose }) {
+  const [u, setU] = useState(initial || '')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(false)
+  const [err, setErr] = useState('')
+  const send = async () => {
+    if (!u.trim()) return setErr('اكتب اسم المستخدم')
+    setBusy(true); setErr('')
+    try { await api.requestPasswordReset(u, note); setSent(true) } catch (e) { setErr(e.message) } finally { setBusy(false) }
+  }
+  return (
+    <Modal open title="نسيت كلمة السر" onClose={onClose}
+      footer={sent ? <button className="btn btn-primary" onClick={onClose}>تمام</button> : <>
+        <button className="btn btn-ghost" onClick={onClose}>إلغاء</button>
+        <button className="btn btn-primary" disabled={busy} onClick={send}>{busy ? '…' : 'ابعت الطلب'}</button>
+      </>}>
+      {sent ? (
+        <div className="center-text">
+          <div className="empty-ic"><Icon name="check" size={30} /></div>
+          <h3>الطلب وصل للمسؤول</h3>
+          <p className="muted mt">هيعملك كلمة سر مؤقتة ويبعتهالك. أول ما تدخل بيها، البرنامج هيطلب منك تختار كلمة سر جديدة.</p>
+          {phone && <p className="mt">للتواصل السريع: <a className="tel" href={`tel:${phone}`} dir="ltr">{phone}</a></p>}
+        </div>
+      ) : (
+        <div className="form-grid">
+          <p className="muted small full">علشان الأمان، كلمة السر بيعيد تعيينها السوبر أدمن بس. اكتب اسم المستخدم بتاعك وهيوصله طلب.</p>
+          <label className="field full"><span className="field-l">اسم المستخدم</span>
+            <input dir="ltr" value={u} onChange={(e) => setU(e.target.value)} autoCapitalize="none" />
+          </label>
+          <label className="field full"><span className="field-l">رسالة (اختياري)</span>
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: رقم موبايلي اللي هتتواصل عليه" />
+          </label>
+          {err && <div className="alert alert-err full">{err}</div>}
+          {phone && <p className="muted small full">أو كلّم المسؤول مباشرة: <span dir="ltr">{phone}</span></p>}
+        </div>
+      )}
+    </Modal>
   )
 }

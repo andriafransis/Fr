@@ -8,7 +8,7 @@ const wait = (v) => new Promise((r) => setTimeout(() => r(structuredClone(v)), 1
 
 const C1 = 'c-ainshams', C2 = 'c-heliopolis'
 const db = {
-  settings: { id: 1, app_name: 'منظومة المجلس', app_subtitle: '(المجلس الملّي)', credit: 'Created by Andria Fransis', auto_lock_minutes: 5 },
+  settings: { id: 1, app_name: 'منظومة المجلس', app_subtitle: '(المجلس الملّي)', credit: 'Created by Andria Fransis', auto_lock_minutes: 5, support_phone: '01000000000' },
   profiles: [
     { id: 'u-admin', username: 'andria', full_name: 'اندريا فرانسيس', title: '', is_super_admin: true, is_active: true, phone: '' },
     { id: 'u-p1', username: 'boulos', full_name: 'بولس جرجس', title: 'القمص', is_super_admin: false, is_active: true, phone: '01000000001', church: 'كنيسة السيدة العذراء' },
@@ -33,6 +33,7 @@ const db = {
   ].map(([name, color, is_closed], i) => ({ id: i + 1, name, color, is_closed, sort: (i + 1) * 10, is_active: true })),
   ptypes: ['خلافات مالية', 'تدخّل الأهل', 'هجر / ترك منزل الزوجية', 'شك / عدم ثقة', 'سوء معاملة', 'إدمان', 'عدم توافق', 'مشاكل خاصة بالأولاد', 'مشاكل سكن', 'طلب انفصال', 'أخرى']
     .map((name, i) => ({ id: i + 1, name, sort: (i + 1) * 10, is_active: true })),
+  pwreq: [],
   cases: [], parties: [], children: [], cpriests: [], sessions: [], notes: [], atts: [], activity: [], log: [],
 }
 
@@ -74,6 +75,7 @@ db.sessions.push(
   { id: uid(), case_id: k1, session_date: day(2), status: 'planned', session_type: 'joint', place: 'قاعة المجلس', attendees: '', summary: '', decisions: '', commitments: '', created_by: 'u-p1' },
   { id: uid(), case_id: 'k2', session_date: day(5, 19), status: 'planned', session_type: 'wife', place: 'كنيسة العذراء', attendees: '', summary: '', decisions: '', commitments: '', created_by: 'u-p1' },
 )
+db.pwreq.push({ id: 'r1', profile_id: 'u-p4', note: 'نسيت كلمة السر', status: 'pending', created_at: day(0, 8) })
 db.notes.push({ id: uid(), case_id: k1, author_id: 'u-p1', body: 'محتاج أكلّم أب اعتراف الزوج قبل الجلسة المشتركة.', is_private: true, created_at: day(-3) })
 db.activity.push({ id: 100, case_id: k1, actor_id: 'u-p1', kind: 'stage', details: { from: 3, to: 4, note: 'الطرفين وافقوا على جلسة صلح' }, created_at: day(-4) })
 
@@ -103,7 +105,19 @@ export const api = {
   async signOut() { me = null; emit() },
   async getSession() { return me ? { user: { id: me } } : null },
   onAuthChange(cb) { listeners.add(cb); return () => listeners.delete(cb) },
-  async changePassword() { return wait(true) },
+  async changePassword(oldPw, newPw) {
+    if (!newPw || newPw.length < 8) throw new Error('كلمة السر الجديدة 8 حروف على الأقل')
+    db.profiles.find((x) => x.id === me).must_change_password = false
+    return wait(true)
+  },
+  async requestPasswordReset(username, note) {
+    const p = db.profiles.find((x) => x.username === String(username).trim().toLowerCase())
+    if (p && !db.pwreq.some((r) => r.profile_id === p.id)) db.pwreq.push({ id: uid(), profile_id: p.id, note, status: 'pending', created_at: now() })
+  },
+  async listPasswordRequests() {
+    return wait(db.pwreq.filter((r) => r.status === 'pending').map((r) => ({ ...r, profile: db.profiles.find((p) => p.id === r.profile_id) })))
+  },
+  async dismissPasswordRequest(id) { db.pwreq.find((r) => r.id === id).status = 'dismissed' },
   async getMe() {
     const p = db.profiles.find((x) => x.id === me); if (!p) return null
     let councils = db.members.filter((m) => m.priest_id === me && m.is_active)
@@ -269,7 +283,11 @@ export const api = {
   async adminUsers(action, p) {
     if (action === 'create') {
       if (db.profiles.some((x) => x.username === p.username)) throw new Error('اسم المستخدم ده مستخدم قبل كده')
-      db.profiles.push({ id: uid(), username: p.username, full_name: p.full_name, title: p.title, phone: p.phone, church: p.church, is_active: true, is_super_admin: false })
+      db.profiles.push({ id: uid(), username: p.username, full_name: p.full_name, title: p.title, phone: p.phone, church: p.church, is_active: true, is_super_admin: false, must_change_password: true })
+    }
+    if (action === 'reset_password') {
+      const p2 = db.profiles.find((x) => x.id === p.user_id); p2.must_change_password = p.user_id !== me
+      db.pwreq.filter((r) => r.profile_id === p.user_id).forEach((r) => { r.status = 'done' })
     }
     if (action === 'set_active') db.profiles.find((x) => x.id === p.user_id).is_active = p.active
     if (action === 'update_profile') Object.assign(db.profiles.find((x) => x.id === p.user_id), { full_name: p.full_name, title: p.title, phone: p.phone, church: p.church })

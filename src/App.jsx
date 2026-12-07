@@ -7,6 +7,7 @@ import { Spinner, Toasts } from './components/ui'
 import Shell from './components/Shell'
 import Login from './pages/Login'
 import LockScreen, { SetupPin } from './pages/Lock'
+import ForcePassword from './pages/ForcePassword'
 import Home from './pages/Home'
 import Cases from './pages/Cases'
 import CaseForm from './pages/CaseForm'
@@ -144,6 +145,10 @@ export default function App() {
     </div>
   )
   else if (!me) screen = <div className="center-screen"><Spinner /></div>
+  else if (me.must_change_password) screen = (
+    <ForcePassword me={me} onLogout={() => signOut()}
+      onDone={async () => { toast('اتغيّرت كلمة السر'); await loadMe() }} />
+  )
   else if (!hasPin(me.id)) screen = <SetupPin me={me} onDone={() => { setLocked(false); lastActive.current = Date.now(); rerender((n) => n + 1) }} />
   else if (locked) screen = (
     <LockScreen me={me} settings={settings}

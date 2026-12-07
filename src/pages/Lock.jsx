@@ -7,7 +7,7 @@ const MAX_FAILS = 5
 
 function PinPad({ value, onChange, onSubmit, length = 4 }) {
   const press = (d) => {
-    if (value.length >= 6) return
+    if (value.length >= length) return
     const v = value + d
     onChange(v)
     if (v.length === length) setTimeout(() => onSubmit(v), 80)

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Icon from '../components/Icon'
 import { PageHead, Field, Modal } from '../components/ui'
 import { InstallButton } from '../components/InstallBanner'
+import PasswordForm from '../components/PasswordForm'
 import { api } from '../lib/api'
 import { useApp } from '../lib/store'
 import { getLock, setPin, verifyPin, biometricSupported, enableBiometric, disableBiometric } from '../lib/lock'
@@ -9,20 +10,11 @@ import { priestName } from '../lib/format'
 
 export default function Settings() {
   const { me, councils, signOut, toast, settings, reloadMe } = useApp()
-  const [pw, setPw] = useState({ a: '', b: '' })
   const [pwOpen, setPwOpen] = useState(false)
   const [pinOpen, setPinOpen] = useState(false)
   const [profile, setProfile] = useState({ phone: me.phone || '', church: me.church || '' })
   const [bio, setBio] = useState(!!getLock(me.id)?.bio)
-  const [busy, setBusy] = useState(false)
 
-  const changePw = async () => {
-    if (pw.a.length < 8) return toast('كلمة السر 8 حروف على الأقل', 'err')
-    if (pw.a !== pw.b) return toast('كلمتين السر مش زي بعض', 'err')
-    setBusy(true)
-    try { await api.changePassword(pw.a); toast('اتغيّرت كلمة السر'); setPwOpen(false); setPw({ a: '', b: '' }) }
-    catch (e) { toast(e.message, 'err') } finally { setBusy(false) }
-  }
   const toggleBio = async () => {
     if (bio) { disableBiometric(me.id); setBio(false); toast('اتلغت البصمة'); return }
     try { await enableBiometric(me.id, me.full_name); setBio(true); toast('اتفعّلت البصمة') }
@@ -82,12 +74,9 @@ export default function Settings() {
       </section>
       {settings?.credit && <div className="credit">{settings.credit}</div>}
 
-      <Modal open={pwOpen} title="تغيير كلمة السر" onClose={() => setPwOpen(false)}
-        footer={<><button className="btn btn-ghost" onClick={() => setPwOpen(false)}>إلغاء</button><button className="btn btn-primary" disabled={busy} onClick={changePw}>حفظ</button></>}>
-        <div className="form-grid">
-          <Field label="كلمة السر الجديدة" full><input type="password" dir="ltr" value={pw.a} onChange={(e) => setPw((p) => ({ ...p, a: e.target.value }))} /></Field>
-          <Field label="أكّد كلمة السر" full><input type="password" dir="ltr" value={pw.b} onChange={(e) => setPw((p) => ({ ...p, b: e.target.value }))} /></Field>
-        </div>
+      <Modal open={pwOpen} title="تغيير كلمة السر" onClose={() => setPwOpen(false)}>
+        <PasswordForm onDone={() => { setPwOpen(false); toast('اتغيّرت كلمة السر') }} />
+        <p className="muted small mt">لو نسيت كلمة السر الحالية: اعمل خروج، ومن شاشة الدخول اختار «نسيت كلمة السر؟».</p>
       </Modal>
       {pinOpen && <ChangePin me={me} onClose={() => setPinOpen(false)} toast={toast} />}
     </div>

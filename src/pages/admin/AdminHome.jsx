@@ -14,8 +14,9 @@ const LINKS = [
 
 export default function AdminHome() {
   const { data, loading, error, reload } = useAsync(async () => {
-    const [stats, profiles, councils] = await Promise.all([api.councilStats(), api.listProfiles(), api.listCouncils()])
-    return { stats, profiles, councils }
+    const [stats, profiles, councils, reqs] = await Promise.all([api.councilStats(), api.listProfiles(), api.listCouncils(),
+      api.listPasswordRequests().catch(() => [])])
+    return { stats, profiles, councils, reqs }
   }, [])
 
   const byCouncil = useMemo(() => {
@@ -39,6 +40,7 @@ export default function AdminHome() {
           <button key={to} className="admin-link" onClick={() => go(to)}>
             <span className="al-ic"><Icon name={ic} /></span>
             <span className="grow"><b>{t}</b><small>{d}</small></span>
+            {to === '/admin/priests' && data?.reqs?.length > 0 && <span className="badge">{data.reqs.length} طلب</span>}
             <Icon name="chev" size={16} />
           </button>
         ))}

@@ -7,7 +7,7 @@ export default function AdminSettings() {
   const { settings, setSettings, toast } = useApp()
   const [s, setS] = useState({
     app_name: settings?.app_name || '', app_subtitle: settings?.app_subtitle || '',
-    credit: settings?.credit || '', auto_lock_minutes: settings?.auto_lock_minutes || 5,
+    credit: settings?.credit || '', auto_lock_minutes: settings?.auto_lock_minutes || 5, support_phone: settings?.support_phone || '',
   })
   const [busy, setBusy] = useState(false)
   const f = (k) => (e) => setS((o) => ({ ...o, [k]: e.target.value }))
@@ -27,6 +27,7 @@ export default function AdminSettings() {
           <Field label="اسم البرنامج" full><input value={s.app_name} onChange={f('app_name')} /></Field>
           <Field label="السطر اللي تحت الاسم" full hint="بيظهر بين قوسين تحت الاسم"><input value={s.app_subtitle} onChange={f('app_subtitle')} /></Field>
           <Field label="القفل التلقائي بعد (دقيقة)"><input type="number" min={1} max={120} value={s.auto_lock_minutes} onChange={f('auto_lock_minutes')} /></Field>
+          <Field label="تليفون المسؤول" hint="بيظهر للأب لو اختار «نسيت كلمة السر؟»"><input dir="ltr" value={s.support_phone} onChange={f('support_phone')} /></Field>
           <Field label="سطر الحقوق" full><input value={s.credit} onChange={f('credit')} dir="auto" /></Field>
         </div>
         <button className="btn btn-primary mt" disabled={busy} onClick={save}>حفظ</button>

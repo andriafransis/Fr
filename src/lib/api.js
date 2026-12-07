@@ -35,7 +35,20 @@ export const api = {
     const { data } = supabase.auth.onAuthStateChange((_e, session) => cb(session))
     return () => data.subscription.unsubscribe()
   },
-  async changePassword(password) { ok(await supabase.auth.updateUser({ password })) },
+  async changePassword(oldPassword, newPassword) {
+    ok(await supabase.rpc('change_my_password', { p_old: oldPassword, p_new: newPassword }))
+  },
+  async requestPasswordReset(username, note) {
+    ok(await supabase.rpc('request_password_reset', { p_username: username, p_note: note || null }))
+  },
+  async listPasswordRequests() {
+    return ok(await supabase.from('password_requests')
+      .select('*, profile:profiles!password_requests_profile_id_fkey(id, username, full_name, title, phone)')
+      .eq('status', 'pending').order('created_at', { ascending: false }))
+  },
+  async dismissPasswordRequest(id) {
+    ok(await supabase.from('password_requests').update({ status: 'dismissed', handled_at: new Date().toISOString() }).eq('id', id))
+  },
 
   // ---------- أنا ----------
   async getMe() {
