@@ -14,6 +14,7 @@ import CaseForm from './pages/CaseForm'
 import CaseView from './pages/CaseView'
 import CasePrint from './pages/CasePrint'
 import Agenda from './pages/Agenda'
+import Reports from './pages/Reports'
 import Settings from './pages/Settings'
 import AdminHome from './pages/admin/AdminHome'
 import AdminCouncils from './pages/admin/AdminCouncils'
@@ -189,6 +190,7 @@ function renderRoute(route, me, council) {
   if (p === '/cases') return <Cases key={council.id} query={route.query} />
   if (p === '/cases/new') return <CaseForm key="new" />
   if (p === '/agenda') return <Agenda key={council.id} />
+  if (p === '/reports') return <Reports key={council.id} />
   if ((m = match('/case/:id/edit', p))) return <CaseForm key={'e' + m.id} id={m.id} />
   if ((m = match('/case/:id/print', p))) return <CasePrint id={m.id} />
   if ((m = match('/case/:id', p))) return <CaseView key={m.id} id={m.id} tab={route.query.tab} />

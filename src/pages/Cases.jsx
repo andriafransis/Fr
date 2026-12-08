@@ -5,10 +5,11 @@ import { SkelCards, ErrorBox, Empty, PageHead, useAsync } from '../components/ui
 import { api } from '../lib/api'
 import { useApp } from '../lib/store'
 import { go } from '../lib/router'
-import { normalize, isOverdue } from '../lib/format'
+import { normalize, isOverdue, caseLabel, PRIORITY, fmtDate } from '../lib/format'
+import { downloadCSV } from '../lib/export'
 
 export default function Cases({ query = {} }) {
-  const { council, stages, ptypes, stageById, me } = useApp()
+  const { council, stages, ptypes, stageById, ptypeById, me } = useApp()
   const { data, loading, error, reload } = useAsync(() => api.listCases(council.id), [council.id])
   const [q, setQ] = useState('')
   const [stage, setStage] = useState(query.stage ? Number(query.stage) : 'open')
@@ -61,7 +62,16 @@ export default function Cases({ query = {} }) {
   return (
     <div className="page">
       <PageHead title="الحالات" sub={council.name}
-        actions={<button className="btn btn-primary" onClick={() => go('/cases/new')}><Icon name="plus" /> <span className="hide-sm">حالة جديدة</span></button>} />
+        actions={<>
+          <button className="btn btn-ghost" disabled={!list.length} title="تصدير القائمة دي Excel" onClick={() => downloadCSV(`majlis-cases-${new Date().toISOString().slice(0, 10)}`,
+            ['رقم الملف', 'الأسرة', 'تليفون الزوج', 'تليفون الزوجة', 'المرحلة', 'الأهمية', 'موضوع الخلاف', 'الخطوة الجاية', 'ميعادها', 'تاريخ الفتح'],
+            list.map((c) => [c.case_no, caseLabel(c), c.case_parties?.find((x) => x.side === 'husband')?.phone || '', c.case_parties?.find((x) => x.side === 'wife')?.phone || '',
+              stageById(c.stage_id)?.name || '', PRIORITY[c.priority]?.label, (c.problem_type_ids || []).map((t) => ptypeById(t)?.name).join(' / '),
+              c.next_step || '', c.next_step_date || '', fmtDate(c.created_at)]))}>
+            <Icon name="excel" size={18} /> <span className="hide-sm">Excel</span>
+          </button>
+          <button className="btn btn-primary" onClick={() => go('/cases/new')}><Icon name="plus" /> <span className="hide-sm">حالة جديدة</span></button>
+        </>} />
 
       <div className="searchbar">
         <Icon name="search" />

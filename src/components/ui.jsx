@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Icon from './Icon'
 import { back } from '../lib/router'
 
@@ -84,7 +85,8 @@ export function Modal({ open, title, onClose, children, footer, wide }) {
     return () => { document.removeEventListener('keydown', k); document.body.classList.remove('no-scroll') }
   }, [open, onClose])
   if (!open) return null
-  return (
+  // بيترسم مباشرة في body عشان ما يتأثرش بأي عنصر أب (زي الهيدر الثابت)
+  return createPortal(
     <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className={'modal' + (wide ? ' modal-wide' : '')} role="dialog" aria-modal="true">
         <div className="modal-h">
@@ -94,7 +96,8 @@ export function Modal({ open, title, onClose, children, footer, wide }) {
         <div className="modal-b">{children}</div>
         {footer && <div className="modal-f">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

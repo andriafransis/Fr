@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Icon from './Icon'
 import { Modal, useOnline } from './ui'
 import InstallBanner from './InstallBanner'
+import Bell from './Bell'
 import { useApp } from '../lib/store'
 import { go } from '../lib/router'
 import { priestName } from '../lib/format'
@@ -18,6 +19,7 @@ export default function Shell({ route, children }) {
     hasCouncil && { to: '/cases', icon: 'folder', label: 'الحالات', on: p === '/cases' || p.startsWith('/case/') },
     hasCouncil && { to: '/cases/new', icon: 'plus', label: 'حالة جديدة', fab: true },
     hasCouncil && { to: '/agenda', icon: 'calendar', label: 'المواعيد', on: p === '/agenda' },
+    hasCouncil && { to: '/reports', icon: 'chart', label: 'التقارير', on: p === '/reports', side: true },
     me.is_super_admin && { to: '/admin', icon: 'shield', label: 'الإدارة', on: p.startsWith('/admin') || (!hasCouncil && p === '/') },
     { to: '/settings', icon: 'settings', label: 'حسابي', on: p === '/settings' },
   ].filter(Boolean)
@@ -80,6 +82,7 @@ export default function Shell({ route, children }) {
         <header className="topbar">
           <div className="topbar-brand">{Brand}</div>
           {CouncilPill}
+          <Bell routeKey={p} />
         </header>
 
         {!online && (
@@ -96,7 +99,7 @@ export default function Shell({ route, children }) {
 
       {/* الشريط السفلي — للموبايل */}
       <nav className="bottomnav">
-        {nav.map((n) => (
+        {nav.filter((n) => !n.side).map((n) => (
           <button key={n.to} className={'nav-i' + (n.on ? ' on' : '') + (n.fab ? ' fab' : '')} onClick={() => go(n.to)}>
             <span className="nav-ic"><Icon name={n.icon} size={n.fab ? 24 : 21} stroke={n.fab ? 2.4 : 1.8} /></span>
             <span className="nav-l">{n.label}</span>

@@ -565,3 +565,62 @@ a.btn { text-decoration: none; }
   .list-i.wrap .li-actions { width: 100%; justify-content: flex-end; padding-top: 4px; border-top: 1px dashed #f0e7de; }
 }
 .inp-ic input { padding-left: 44px !important; }
+
+/* ---------- الجرس ---------- */
+.bell { position: relative; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--pri); background: var(--sur); border: 1px solid var(--line); flex-shrink: 0; }
+.bell:hover { border-color: var(--pri); }
+.bell em { position: absolute; top: -5px; left: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: var(--err); color: #fff; font-size: 11px; font-style: normal; font-weight: 800; display: grid; place-items: center; border: 2px solid var(--bg); }
+.topbar .council-pill { margin-inline-start: auto; }
+.ntf-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: #e7f0fa; color: var(--blue); }
+.ntf-ic.late { background: #fdecee; color: var(--err); }
+.ntf-ic.pw { background: var(--gold-l); color: #8a6420; }
+
+/* ---------- التقارير ---------- */
+.s-green { --c: var(--ok); }
+.legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mut); }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.lg-open, .b-open { background: var(--pri); }
+.lg-closed, .b-closed { background: var(--gold); }
+.months { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; height: 190px; align-items: end; }
+.mcol { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; min-width: 0; }
+.mbars { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px; border-bottom: 1px solid var(--line); }
+.mbars i { width: min(16px, 40%); border-radius: 5px 5px 0 0; min-height: 0; font-style: normal; font-size: 10px; color: #fff; font-weight: 800; display: flex; justify-content: center; padding-top: 2px; transition: height .5s; }
+.mcol small { font-size: 10.5px; color: var(--mut); white-space: nowrap; }
+@media (max-width: 520px) { .mcol small { font-size: 9px; } .mbars i { font-size: 0; } }
+.stage-bar.wide-name { grid-template-columns: 170px 1fr 30px; }
+@media (max-width: 520px) { .stage-bar, .stage-bar.wide-name { grid-template-columns: 110px 1fr 26px; font-size: 12.5px; } }
+.print-only { display: none; }
+
+/* ---------- التقويم ---------- */
+.cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.cal-h h2 { font-size: 17px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-wd { text-align: center; font-size: 11.5px; font-weight: 800; color: var(--mut); padding: 4px 0; }
+.cal-d { aspect-ratio: 1 / 1; max-height: 70px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-weight: 700; font-size: 14px; background: var(--sur2); border: 1.5px solid transparent; }
+.cal-d:hover { border-color: var(--line); }
+.cal-d.out { opacity: .35; }
+.cal-d.today { border-color: var(--gold); }
+.cal-d.sel { background: var(--pri); color: #fff; }
+.cal-dots { display: flex; gap: 3px; font-style: normal; }
+.cal-dots b { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.cal-dots b.d-step { background: var(--gold); }
+.cal-d.sel .cal-dots b { background: #fff; }
+
+@media print {
+  .sidenav, .bell, .install-bar, .offline-bar, .seg, .page-actions { display: none !important; }
+  .shell { padding: 0 !important; }
+  .main { padding: 0 !important; max-width: none; }
+  .print-only { display: block; }
+  .rep-print-h { border-bottom: 3px double var(--pri); padding-bottom: 8px; margin-bottom: 8px; }
+  .reports .card, .reports .stat { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+  .reports .stats { grid-template-columns: repeat(4, 1fr); }
+  .reports .grid2 { grid-template-columns: 1fr 1fr; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.brand-t b, .brand-t small { white-space: nowrap; }
+@media (max-width: 440px) {
+  .topbar { gap: 8px; padding-inline: 12px; }
+  .topbar .brand-t small { display: none; }
+  .topbar .brand-t b { font-size: 14px; }
+  .council-pill { max-width: 46%; }
+}

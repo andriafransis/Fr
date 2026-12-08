@@ -55,6 +55,8 @@ export const SESSION_TYPES = {
   wife: 'استماع للزوجة',
   joint: 'جلسة مشتركة',
   families: 'مع الأهل',
+  call: 'مكالمة تليفون',
+  visit: 'زيارة منزلية',
   other: 'أخرى',
 }
 export const SESSION_STATUS = { planned: 'مُحدّدة', done: 'تمّت', cancelled: 'اتلغت' }
