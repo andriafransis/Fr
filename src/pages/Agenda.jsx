@@ -54,7 +54,8 @@ export default function Agenda() {
 
   return (
     <div className="page">
-      <PageHead title="المواعيد" sub="الجلسات والخطوات الجاية في ملفاتك" />
+      <PageHead title="المواعيد" sub="الجلسات والخطوات الجاية في ملفاتك"
+        actions={<button className="btn btn-ghost" onClick={() => go('/agenda/council/print')}><Icon name="print" size={18} /> <span className="hide-sm">جدول أعمال المجلس</span></button>} />
       <div className="row-between">
         <div className="seg">
           <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}><Icon name="list" size={15} /> قائمة</button>

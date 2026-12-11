@@ -255,8 +255,11 @@ export const api = {
     if (action === 'update_profile') {
       return ok(await supabase.rpc('admin_update_profile', {
         p_user: p.user_id, p_full_name: p.full_name, p_title: p.title, p_phone: p.phone || null, p_church: p.church || null,
+        p_username: p.username || null,
       }))
     }
+    if (action === 'delete') return ok(await supabase.rpc('admin_delete_user', { p_user: p.user_id, p_transfer_to: p.transfer_to || null }))
+    if (action === 'cases') return (ok(await supabase.rpc('admin_user_cases', { p_user: p.user_id })) || [])[0]
     throw new Error('عملية غير معروفة')
   },
   async councilStats() { return ok(await supabase.rpc('admin_council_stats')) },

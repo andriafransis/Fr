@@ -7,7 +7,7 @@ import { useApp } from '../lib/store'
 import { go, back } from '../lib/router'
 import {
   PRIORITY, SESSION_TYPES, SESSION_STATUS, caseLabel, fmtDate, fmtDateTime, fmtDay, fmtTime, fmtShortDate,
-  relDays, isOverdue, ageFrom, yearsSince, fileSize, priestName,
+  relDays, isOverdue, ageFrom, yearsSince, fileSize, priestName, isPrivate,
 } from '../lib/format'
 
 export default function CaseView({ id, tab: tabQ }) {
@@ -80,7 +80,7 @@ export default function CaseView({ id, tab: tabQ }) {
           {(isPrimary || isHead) && <button className="icon-btn on-dark" title="حذف" onClick={() => setDelOpen(true)}><Icon name="trash" /></button>}
         </div>
         <h1 className="ch-name">{caseLabel(c)}</h1>
-        {c.title && c.title !== caseLabel(c) && <div className="ch-title">{c.title}</div>}
+        {c.title && c.title !== caseLabel(c) && !isPrivate() && <div className="ch-title">{c.title}</div>}
         <div className="ch-chips">
           <button className="stage-btn" onClick={() => setStageOpen(true)}>
             <StageChip stage={stage} /> <Icon name="down" size={14} />
@@ -199,7 +199,10 @@ function SessionsTab({ caseId, sessions }) {
   const rest = list.filter((s) => s.status !== 'planned')
   return (
     <div className="stack">
-      <button className="btn btn-primary block" onClick={() => setEdit('new')}><Icon name="plus" /> جلسة / مقابلة جديدة</button>
+      <div className="two-btn">
+        <button className="btn btn-primary" onClick={() => setEdit('new')}><Icon name="plus" /> جلسة / مقابلة جديدة</button>
+        <button className="btn btn-ghost" onClick={() => go(`/case/${caseId}/pledge/print`)}><Icon name="note" size={18} /> إقرار وتعهد للطباعة</button>
+      </div>
       {sessions.loading && !sessions.data ? <Spinner /> : list.length === 0 ? (
         <Empty icon="calendar" title="لسه مفيش جلسات" text="سجّل كل جلسة استماع أو صلح هنا، بتاريخها واللي اتقال فيها والقرار." />
       ) : (
@@ -234,6 +237,7 @@ function SessionCard({ s, onEdit, onDel }) {
           <div className="muted small">{fmtDay(s.session_date)} · {fmtTime(s.session_date)}{s.place ? ` · ${s.place}` : ''}</div>
         </div>
         <span className={'chip st-' + s.status}>{SESSION_STATUS[s.status]}</span>
+        {s.status === 'done' && <button className="icon-btn" title="محضر الجلسة للطباعة" onClick={() => go(`/case/${s.case_id}/session/${s.id}/print`)}><Icon name="print" size={18} /></button>}
         <button className="icon-btn" onClick={onEdit} aria-label="تعديل"><Icon name="edit" size={18} /></button>
         <button className="icon-btn danger" onClick={onDel} aria-label="حذف"><Icon name="trash" size={18} /></button>
       </div>

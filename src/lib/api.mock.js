@@ -106,7 +106,7 @@ export const api = {
   async getSession() { return me ? { user: { id: me } } : null },
   onAuthChange(cb) { listeners.add(cb); return () => listeners.delete(cb) },
   async changePassword(oldPw, newPw) {
-    if (!newPw || newPw.length < 8) throw new Error('كلمة السر الجديدة 8 حروف على الأقل')
+    if (!newPw || newPw.length < 4) throw new Error('كلمة السر الجديدة 4 حروف أو أرقام على الأقل')
     db.profiles.find((x) => x.id === me).must_change_password = false
     return wait(true)
   },
@@ -290,7 +290,27 @@ export const api = {
       db.pwreq.filter((r) => r.profile_id === p.user_id).forEach((r) => { r.status = 'done' })
     }
     if (action === 'set_active') db.profiles.find((x) => x.id === p.user_id).is_active = p.active
-    if (action === 'update_profile') Object.assign(db.profiles.find((x) => x.id === p.user_id), { full_name: p.full_name, title: p.title, phone: p.phone, church: p.church })
+    if (action === 'update_profile') {
+      if (p.username && db.profiles.some((x) => x.username === p.username && x.id !== p.user_id)) throw new Error('اسم المستخدم ده مستخدم قبل كده')
+      Object.assign(db.profiles.find((x) => x.id === p.user_id), { full_name: p.full_name, title: p.title, phone: p.phone, church: p.church, ...(p.username ? { username: p.username } : {}) })
+    }
+    if (action === 'cases') {
+      const mine = db.cpriests.filter((x) => x.priest_id === p.user_id)
+      const solo = mine.filter((x) => x.is_primary && !db.cpriests.some((o) => o.case_id === x.case_id && o.priest_id !== p.user_id)).length
+      return { solo_primary: solo, primary_shared: mine.filter((x) => x.is_primary).length - solo, member_of: mine.filter((x) => !x.is_primary).length }
+    }
+    if (action === 'delete') {
+      if (p.user_id === me) throw new Error('مينفعش تمسح حسابك')
+      db.cpriests.filter((x) => x.priest_id === p.user_id && x.is_primary).forEach((x) => {
+        const other = db.cpriests.find((o) => o.case_id === x.case_id && o.priest_id !== p.user_id)
+        if (other) other.is_primary = true
+        else if (p.transfer_to) db.cpriests.push({ case_id: x.case_id, priest_id: p.transfer_to, is_primary: true, added_at: now() })
+        else throw new Error('الأب ده مسؤول لوحده عن ملفات — اختار أب تنقل له الملفات قبل المسح')
+      })
+      db.cpriests = db.cpriests.filter((x) => x.priest_id !== p.user_id)
+      db.members = db.members.filter((x) => x.priest_id !== p.user_id)
+      db.profiles = db.profiles.filter((x) => x.id !== p.user_id)
+    }
     return { ok: true }
   },
   async councilStats() {

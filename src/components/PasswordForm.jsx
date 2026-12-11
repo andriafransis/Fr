@@ -4,8 +4,8 @@ import { api } from '../lib/api'
 
 export function strength(pw) {
   let s = 0
+  if (pw.length >= 4) s++
   if (pw.length >= 8) s++
-  if (pw.length >= 12) s++
   if (/[A-Za-z]/.test(pw) && /\d/.test(pw)) s++
   if (/[^A-Za-z0-9]/.test(pw) || (/[a-z]/.test(pw) && /[A-Z]/.test(pw))) s++
   return [
@@ -38,12 +38,11 @@ export default function PasswordForm({ onDone, submitLabel = 'حفظ كلمة ا
   const [busy, setBusy] = useState(false)
   const st = strength(a)
   const rules = [
-    [a.length >= 8, '8 حروف أو أرقام على الأقل'],
-    [/[A-Za-z]/.test(a) && /\d/.test(a), 'فيها حروف وأرقام'],
+    [a.length >= 4, '4 حروف أو أرقام على الأقل'],
     [!!a && a === b, 'الكلمتين زي بعض'],
     [!!a && a !== oldPw, 'مختلفة عن القديمة'],
   ]
-  const valid = oldPw && a.length >= 8 && a === b && a !== oldPw
+  const valid = oldPw && a.length >= 4 && a === b && a !== oldPw
 
   const submit = async (e) => {
     e.preventDefault()

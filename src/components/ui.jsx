@@ -192,6 +192,13 @@ export function useAsync(fn, deps) {
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { run() }, deps)
+  // تحديث تلقائي لما ترجع للبرنامج أو النت يرجع (عشان تشوف آخر تعديلات الآباء التانيين)
+  const runRef = useRef(run); runRef.current = run
+  useEffect(() => {
+    const on = () => runRef.current()
+    window.addEventListener('majlis:refresh', on)
+    return () => window.removeEventListener('majlis:refresh', on)
+  }, [])
   return { ...state, reload: run }
 }
 

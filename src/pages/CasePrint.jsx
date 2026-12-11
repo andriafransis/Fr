@@ -4,7 +4,7 @@ import { Spinner, ErrorBox, useAsync } from '../components/ui'
 import { api } from '../lib/api'
 import { useApp } from '../lib/store'
 import { back } from '../lib/router'
-import { PRIORITY, SESSION_TYPES, SESSION_STATUS, fmtDate, fmtDateTime, ageFrom, priestName, caseLabel } from '../lib/format'
+import { PRIORITY, SESSION_TYPES, SESSION_STATUS, fmtDate, fmtDateTime, ageFrom, priestName, caseLabelFull } from '../lib/format'
 
 export default function CasePrint({ id }) {
   const { council, stageById, ptypeById, settings, me } = useApp()
@@ -51,7 +51,7 @@ export default function CasePrint({ id }) {
 
         <table className="a4-t">
           <tbody>
-            <tr><th>الملف</th><td colSpan={3}>{caseLabel(c)}{c.title && c.title !== caseLabel(c) ? ` — ${c.title}` : ''}</td></tr>
+            <tr><th>الملف</th><td colSpan={3}>{caseLabelFull(c)}{c.title && c.title !== caseLabelFull(c) ? ` — ${c.title}` : ''}</td></tr>
             <tr><th>المرحلة</th><td>{stageById(c.stage_id)?.name}</td><th>الأهمية</th><td>{PRIORITY[c.priority]?.label}</td></tr>
             <tr><th>تاريخ الفتح</th><td>{fmtDate(c.created_at)}</td><th>الآباء</th><td>{c.case_priests.map((p) => priestName(pmap[p.priest_id]) + (p.is_primary ? ' (أساسي)' : '')).join('، ')}</td></tr>
             <tr><th>موضوع الخلاف</th><td colSpan={3}>{(c.problem_type_ids || []).map((t) => ptypeById(t)?.name).join('، ') || '—'}</td></tr>

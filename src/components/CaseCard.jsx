@@ -2,7 +2,7 @@ import Icon from './Icon'
 import { StageChip } from './ui'
 import { useApp } from '../lib/store'
 import { go } from '../lib/router'
-import { PRIORITY, caseLabel, fmtShortDate, relDays, isOverdue } from '../lib/format'
+import { PRIORITY, caseLabel, fmtShortDate, relDays, isOverdue, isPrivate } from '../lib/format'
 
 export default function CaseCard({ c }) {
   const { stageById, ptypeById } = useApp()
@@ -20,7 +20,7 @@ export default function CaseCard({ c }) {
         {shared && <span className="cc-shared" title="ملف مشترك"><Icon name="users" size={15} /> {c.case_priests.length}</span>}
       </div>
       <div className="cc-name">{caseLabel(c)}</div>
-      {c.title && caseLabel(c) !== c.title && <div className="cc-title muted">{c.title}</div>}
+      {c.title && !isPrivate() && caseLabel(c) !== c.title && <div className="cc-title muted">{c.title}</div>}
       {c.problem_type_ids?.length > 0 && (
         <div className="cc-tags">
           {c.problem_type_ids.slice(0, 3).map((id) => <span key={id} className="tag">{ptypeById(id)?.name || '—'}</span>)}

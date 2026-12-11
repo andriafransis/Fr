@@ -4,6 +4,7 @@ import { PageHead, Field, Modal } from '../components/ui'
 import { InstallButton } from '../components/InstallBanner'
 import PasswordForm from '../components/PasswordForm'
 import { api } from '../lib/api'
+import { go } from '../lib/router'
 import { useApp } from '../lib/store'
 import { getLock, setPin, verifyPin, biometricSupported, enableBiometric, disableBiometric } from '../lib/lock'
 import { priestName } from '../lib/format'
@@ -34,6 +35,7 @@ export default function Settings() {
       </section>
 
       <InstallButton block />
+      <button className="btn btn-ghost block" onClick={() => go('/help')}><Icon name="help" size={18} /> دليل الاستخدام</button>
 
       {councils.length > 0 && (
         <section className="card">

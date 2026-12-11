@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from '../../components/Icon'
 import { PageHead, Spinner, ErrorBox, Modal, Field, useAsync } from '../../components/ui'
 import { api } from '../../lib/api'
@@ -12,8 +12,8 @@ export function genPassword() {
   const A = 'abcdefghjkmnpqrstuvwxyz', N = '23456789'
   const r = (s) => s[crypto.getRandomValues(new Uint32Array(1))[0] % s.length]
   let p = ''
-  for (let i = 0; i < 5; i++) p += r(A)
-  for (let i = 0; i < 4; i++) p += r(N)
+  for (let i = 0; i < 3; i++) p += r(A)
+  for (let i = 0; i < 3; i++) p += r(N)
   return p.charAt(0).toUpperCase() + p.slice(1)
 }
 
@@ -54,11 +54,13 @@ export default function AdminPriests() {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [creds, setCreds] = useState(null)
+  const [del, setDel] = useState(null)
   const reqs = useAsync(() => api.listPasswordRequests(), [])
 
   const save = async () => {
     setBusy(true)
     try {
+      if (!form.full_name?.trim()) throw new Error('الاسم مطلوب')
       if (form.id) { await api.adminUsers('update_profile', { user_id: form.id, ...form }); toast('اتحفظ') }
       else {
         await api.adminUsers('create', form)
@@ -116,12 +118,17 @@ export default function AdminPriests() {
                     catch (e) { toast(e.message, 'err') } finally { setBusy(false) }
                   }}>{p.is_active ? 'إيقاف' : 'تفعيل'}</button>
                 )}
+                {p.id !== me.id && (
+                  <button className="icon-btn danger" title="مسح الحساب نهائياً" onClick={() => setDel(p)}><Icon name="trash" size={18} /></button>
+                )}
                 </span>
               </div>
             )
           })}
         </div>
       )}
+      {del && <DeletePriest p={del} priests={data.profiles.filter((x) => x.id !== del.id && x.is_active)}
+        onClose={() => setDel(null)} onDone={() => { setDel(null); reload(); reqs.reload() }} />}
       {creds && <Credentials p={creds.p} password={creds.password} onClose={() => setCreds(null)} />}
       <p className="muted small mt">بعد ما تعمل الحساب، روح «المجالس» وضيف الأب للمجلس بتاعه. الأب بيدخل باسم المستخدم وكلمة السر اللي إنت حددتها، وبعدين يقدر يغيّرها.</p>
 
@@ -135,10 +142,10 @@ export default function AdminPriests() {
               </select>
             </Field>
             <Field label="الاسم" required><input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
+            <Field label="اسم المستخدم (إنجليزي)" required hint={form.id ? 'لو غيّرته، الأب هيدخل بالاسم الجديد' : 'حروف إنجليزي وأرقام بس، مثلاً: abouna.boulos'}>
+              <input dir="ltr" autoCapitalize="none" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/\s/g, '') })} />
+            </Field>
             {!form.id && <>
-              <Field label="اسم المستخدم (إنجليزي)" required hint="حروف إنجليزي وأرقام بس، مثلاً: abouna.boulos">
-                <input dir="ltr" autoCapitalize="none" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/\s/g, '') })} />
-              </Field>
               <Field label="كلمة سر مؤقتة" required hint="الأب هيغيّرها أول ما يدخل">
                 <div className="row-gap">
                   <input dir="ltr" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
@@ -162,7 +169,7 @@ export default function AdminPriests() {
             }
             catch (e) { toast(e.message, 'err') } finally { setBusy(false) }
           }}>حفظ</button></>}>
-          <Field label="كلمة سر مؤقتة" full hint="8 حروف على الأقل. الأب هيضطر يغيّرها أول ما يدخل.">
+          <Field label="كلمة سر مؤقتة" full hint="4 حروف أو أرقام على الأقل. الأب هيضطر يغيّرها أول ما يدخل.">
             <div className="row-gap">
               <input dir="ltr" value={reset.password} onChange={(e) => setReset({ ...reset, password: e.target.value })} />
               <button type="button" className="btn btn-ghost" onClick={() => setReset({ ...reset, password: genPassword() })}>توليد</button>
@@ -171,5 +178,54 @@ export default function AdminPriests() {
         </Modal>
       )}
     </div>
+  )
+}
+
+function DeletePriest({ p, priests, onClose, onDone }) {
+  const { toast } = useApp()
+  const [info, setInfo] = useState(null)
+  const [to, setTo] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { api.adminUsers('cases', { user_id: p.id }).then(setInfo).catch((e) => setInfo({ error: e.message })) }, [p.id])
+  const needTo = info?.solo_primary > 0
+  const ok = info && !info.error && (!needTo || to) && confirm.trim() === p.username
+  const run = async () => {
+    setBusy(true)
+    try { await api.adminUsers('delete', { user_id: p.id, transfer_to: to || null }); toast('اتمسح الحساب'); onDone() }
+    catch (e) { toast(e.message, 'err') } finally { setBusy(false) }
+  }
+  return (
+    <Modal open title={`مسح حساب ${priestName(p)}`} onClose={onClose}
+      footer={<>
+        <button className="btn btn-ghost" onClick={onClose}>إلغاء</button>
+        <button className="btn btn-danger" disabled={!ok || busy} onClick={run}>{busy ? '…' : 'مسح نهائي'}</button>
+      </>}>
+      {!info ? <Spinner /> : info.error ? <div className="alert alert-err">{info.error}</div> : (
+        <div className="form-grid">
+          <div className="alert alert-err full small">
+            <Icon name="alert" size={16} /> المسح نهائي ومش بيرجع. لو عايز توقفه مؤقتاً استخدم «إيقاف» بدل المسح.
+          </div>
+          <div className="del-sum full">
+            <div><b>{info.solo_primary}</b><small>ملف مسؤول عنه لوحده</small></div>
+            <div><b>{info.primary_shared}</b><small>ملف مسؤول عنه مع آباء تانيين</small></div>
+            <div><b>{info.member_of}</b><small>ملف مشارك فيه</small></div>
+          </div>
+          {info.primary_shared > 0 && <p className="muted small full">الملفات المشتركة: المسؤولية هتتنقل تلقائياً للأب التاني على نفس الملف.</p>}
+          {needTo && (
+            <Field label="انقل الملفات اللي هو لوحده عليها لـ" full required hint="لازم يكون عضو في نفس المجلس">
+              <select value={to} onChange={(e) => setTo(e.target.value)}>
+                <option value="">— اختار أب —</option>
+                {priests.map((x) => <option key={x.id} value={x.id}>{priestName(x)}</option>)}
+              </select>
+            </Field>
+          )}
+          <Field label={`للتأكيد اكتب اسم المستخدم: ${p.username}`} full>
+            <input dir="ltr" autoCapitalize="none" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          </Field>
+          <p className="muted small full">ملاحظاته الخاصة هتتمسح. الجلسات والملاحظات المشتركة هتفضل في الملفات.</p>
+        </div>
+      )}
+    </Modal>
   )
 }

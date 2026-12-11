@@ -15,6 +15,9 @@ import CaseView from './pages/CaseView'
 import CasePrint from './pages/CasePrint'
 import Agenda from './pages/Agenda'
 import Reports from './pages/Reports'
+import Help from './pages/Help'
+import { SessionMinutes, Pledge, CouncilAgenda } from './pages/Docs'
+import { setPrivacyMode } from './lib/format'
 import Settings from './pages/Settings'
 import AdminHome from './pages/admin/AdminHome'
 import AdminCouncils from './pages/admin/AdminCouncils'
@@ -38,6 +41,12 @@ export default function App() {
   const [locked, setLocked] = useState(true)
   const [toasts, setToasts] = useState([])
   const [, rerender] = useState(0)
+  const [privacy, setPrivacyState] = useState(() => { try { return localStorage.getItem('majlis-privacy') === '1' } catch { return false } })
+  setPrivacyMode(privacy)
+  const setPrivacy = useCallback((v) => {
+    setPrivacyMode(v); setPrivacyState(v)
+    try { localStorage.setItem('majlis-privacy', v ? '1' : '0') } catch { /* */ }
+  }, [])
   const lastActive = useRef(Date.now())
 
   const toast = useCallback((text, type = 'ok') => {
@@ -100,10 +109,15 @@ export default function App() {
     const check = () => {
       if (Date.now() - lastActive.current > lockMinutes * 60000 && hasPin(me.id)) setLocked(true)
     }
+    let hiddenAt = 0
     const onVis = () => {
-      if (document.visibilityState === 'visible') check()
-      else lastActive.current = Date.now()
+      if (document.visibilityState === 'visible') {
+        check()
+        if (hiddenAt && Date.now() - hiddenAt > 30000) window.dispatchEvent(new Event('majlis:refresh'))
+      } else { lastActive.current = Date.now(); hiddenAt = Date.now() }
     }
+    const onOnline = () => window.dispatchEvent(new Event('majlis:refresh'))
+    window.addEventListener('online', onOnline)
     const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart']
     evs.forEach((e) => window.addEventListener(e, bump, { passive: true }))
     document.addEventListener('visibilitychange', onVis)
@@ -111,6 +125,7 @@ export default function App() {
     return () => {
       evs.forEach((e) => window.removeEventListener(e, bump))
       document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('online', onOnline)
       clearInterval(t)
     }
   }, [me, lockMinutes])
@@ -124,10 +139,10 @@ export default function App() {
 
   const ctx = useMemo(() => ({
     me, settings, setSettings, stages, ptypes, loadLookups, council, councils, setCouncilId,
-    toast, signOut, reloadMe: loadMe,
+    toast, signOut, reloadMe: loadMe, privacy, setPrivacy,
     stageById: (id) => stages.find((s) => s.id === id),
     ptypeById: (id) => ptypes.find((p) => p.id === id),
-  }), [me, settings, stages, ptypes, loadLookups, council, councils, toast, signOut, loadMe])
+  }), [me, settings, stages, ptypes, loadLookups, council, councils, toast, signOut, loadMe, privacy, setPrivacy])
 
   useEffect(() => {
     if (settings?.app_name) document.title = `${settings.app_name} ${settings.app_subtitle || ''}`.trim()
@@ -181,6 +196,7 @@ function renderRoute(route, me, council) {
     if (p === '/admin/settings') return <AdminSettings />
   }
   if (p === '/settings') return <Settings />
+  if (p === '/help') return <Help />
 
   if (!council) {
     if (isAdmin && p === '/') return <AdminHome />
@@ -193,6 +209,9 @@ function renderRoute(route, me, council) {
   if (p === '/reports') return <Reports key={council.id} />
   if ((m = match('/case/:id/edit', p))) return <CaseForm key={'e' + m.id} id={m.id} />
   if ((m = match('/case/:id/print', p))) return <CasePrint id={m.id} />
+  if ((m = match('/case/:id/session/:sid/print', p))) return <SessionMinutes caseId={m.id} sessionId={m.sid} />
+  if ((m = match('/case/:id/pledge/print', p))) return <Pledge caseId={m.id} />
+  if (p === '/agenda/council/print') return <CouncilAgenda />
   if ((m = match('/case/:id', p))) return <CaseView key={m.id} id={m.id} tab={route.query.tab} />
   return <NotFound />
 }

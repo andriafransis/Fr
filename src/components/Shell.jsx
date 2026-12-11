@@ -3,12 +3,13 @@ import Icon from './Icon'
 import { Modal, useOnline } from './ui'
 import InstallBanner from './InstallBanner'
 import Bell from './Bell'
+import QuickSearch from './QuickSearch'
 import { useApp } from '../lib/store'
 import { go } from '../lib/router'
 import { priestName } from '../lib/format'
 
 export default function Shell({ route, children }) {
-  const { me, settings, council, councils, setCouncilId, signOut } = useApp()
+  const { me, settings, council, councils, setCouncilId, signOut, privacy, setPrivacy } = useApp()
   const [pick, setPick] = useState(false)
   const online = useOnline()
   const p = route.path
@@ -22,6 +23,7 @@ export default function Shell({ route, children }) {
     hasCouncil && { to: '/reports', icon: 'chart', label: 'التقارير', on: p === '/reports', side: true },
     me.is_super_admin && { to: '/admin', icon: 'shield', label: 'الإدارة', on: p.startsWith('/admin') || (!hasCouncil && p === '/') },
     { to: '/settings', icon: 'settings', label: 'حسابي', on: p === '/settings' },
+    { to: '/help', icon: 'help', label: 'دليل الاستخدام', on: p === '/help', side: true },
   ].filter(Boolean)
 
   if (p.endsWith('/print')) return <main className="print-host">{children}</main>
@@ -82,9 +84,15 @@ export default function Shell({ route, children }) {
         <header className="topbar">
           <div className="topbar-brand">{Brand}</div>
           {CouncilPill}
+          <QuickSearch />
+          <button className={'bell' + (privacy ? ' priv-on' : '')} onClick={() => setPrivacy(!privacy)}
+            title={privacy ? 'وضع الخصوصية شغّال — الأسماء مخفية' : 'وضع الخصوصية (إخفاء الأسماء)'} aria-pressed={privacy}>
+            <Icon name={privacy ? 'eyeoff' : 'eye'} size={19} />
+          </button>
           <Bell routeKey={p} />
         </header>
 
+        {privacy && <div className="priv-bar"><Icon name="eyeoff" size={15} /> وضع الخصوصية شغّال — الأسماء ظاهرة حروف أولى بس</div>}
         {!online && (
           <div className="offline-bar">
             <Icon name="alert" size={16} /> مفيش اتصال بالإنترنت — أي حفظ هيفشل لحد ما النت يرجع

@@ -49,7 +49,7 @@ returns void language plpgsql security definer set search_path = public, extensi
 declare v_hash text;
 begin
   if auth.uid() is null then raise exception 'لازم تكون داخل'; end if;
-  if length(coalesce(p_new,'')) < 8 then raise exception 'كلمة السر الجديدة 8 حروف على الأقل'; end if;
+  if length(coalesce(p_new,'')) < 4 then raise exception 'كلمة السر الجديدة 4 حروف أو أرقام على الأقل'; end if;
   select encrypted_password into v_hash from auth.users where id = auth.uid();
   if v_hash is null or crypt(coalesce(p_old,''), v_hash) <> v_hash then
     raise exception 'كلمة السر الحالية غلط';
@@ -73,7 +73,7 @@ begin
   if v_user !~ '^[a-z0-9._-]{3,30}$' then
     raise exception 'اسم المستخدم لازم يكون حروف إنجليزي أو أرقام (3–30)';
   end if;
-  if length(coalesce(p_password,'')) < 8 then raise exception 'كلمة السر 8 حروف على الأقل'; end if;
+  if length(coalesce(p_password,'')) < 4 then raise exception 'كلمة السر 4 حروف أو أرقام على الأقل'; end if;
   if nullif(trim(p_full_name),'') is null then raise exception 'الاسم مطلوب'; end if;
   v_email := v_user || '@majlis.app';
   if exists (select 1 from public.profiles where username = v_user)
@@ -105,7 +105,7 @@ create or replace function public.admin_reset_password(p_user uuid, p_password t
 returns void language plpgsql security definer set search_path = public, extensions, auth as $$
 begin
   if not public.is_super_admin() then raise exception 'للسوبر أدمن فقط'; end if;
-  if length(coalesce(p_password,'')) < 8 then raise exception 'كلمة السر 8 حروف على الأقل'; end if;
+  if length(coalesce(p_password,'')) < 4 then raise exception 'كلمة السر 4 حروف أو أرقام على الأقل'; end if;
   update auth.users set encrypted_password = crypt(p_password, gen_salt('bf')), updated_at = now()
   where id = p_user;
   update public.profiles set must_change_password = (p_user <> auth.uid()) where id = p_user;

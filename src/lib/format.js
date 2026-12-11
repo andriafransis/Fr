@@ -63,9 +63,24 @@ export const SESSION_STATUS = { planned: 'مُحدّدة', done: 'تمّت', can
 
 export const priestName = (p) => p ? `${p.title ? p.title + ' ' : ''}${p.full_name}` : 'أب'
 
-export function caseLabel(c) {
+// وضع الخصوصية: الأسماء بتظهر حروف أولى بس (لو الشاشة قدام حد)
+let PRIVATE = false
+export const setPrivacyMode = (v) => { PRIVATE = !!v }
+export const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0) + '.').join(' ')
+
+// الاسم الكامل دايماً (للطباعة وجوه الملف)
+export function caseLabelFull(c) {
   const h = c.case_parties?.find((p) => p.side === 'husband')?.full_name
   const w = c.case_parties?.find((p) => p.side === 'wife')?.full_name
   if (h || w) return [h, w].filter(Boolean).join(' و ')
   return c.title || `ملف رقم ${c.case_no}`
 }
+
+export function caseLabel(c) {
+  if (!PRIVATE) return caseLabelFull(c)
+  const h = c.case_parties?.find((p) => p.side === 'husband')?.full_name
+  const w = c.case_parties?.find((p) => p.side === 'wife')?.full_name
+  if (h || w) return `ملف #${c.case_no} — ${[h, w].filter(Boolean).map(initials).join(' و ')}`
+  return `ملف رقم ${c.case_no}`
+}
+export const isPrivate = () => PRIVATE
